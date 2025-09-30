@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserWebMapper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">user-service</a> &gt; <a href="index.source.html" class="el_package">br.com.hackathon.userservice.adapters.in.web.mapper</a> &gt; <span class="el_source">UserWebMapper.java</span></div><h1>UserWebMapper.java</h1><pre class="source lang-java linenums">package br.com.hackathon.userservice.adapters.in.web.mapper;
+
+import br.com.hackathon.userservice.adapters.in.web.payload.*;
+import br.com.hackathon.userservice.application.dto.*;
+
+import java.time.LocalDate;
+
+public final class UserWebMapper {
+    private UserWebMapper() {
+    }
+
+    public static UserRequestDTO toDto(UserRequestPayload p) {
+<span class="fc" id="L13">        return new UserRequestDTO(</span>
+<span class="fc" id="L14">                p.name(),</span>
+<span class="fc" id="L15">                p.email(),</span>
+<span class="fc" id="L16">                p.type(),</span>
+<span class="fc" id="L17">                p.document(),</span>
+<span class="fc" id="L18">                p.phone(),</span>
+<span class="fc bfc" id="L19" title="All 2 branches covered.">                p.birthDate() == null ? null : LocalDate.parse(p.birthDate()),</span>
+<span class="fc" id="L20">                p.specialty(),</span>
+<span class="fc" id="L21">                p.notes()</span>
+        );
+    }
+
+    public static UserResponsePayload toPayload(UserResponseDTO d) {
+<span class="fc" id="L26">        return new UserResponsePayload(</span>
+<span class="fc" id="L27">                d.id(), d.type(), d.name(), d.document(), d.email(),</span>
+<span class="fc" id="L28">                d.phone(), d.birthDate(), d.specialty(), d.notes(),</span>
+<span class="fc" id="L29">                d.created(), d.updated()</span>
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

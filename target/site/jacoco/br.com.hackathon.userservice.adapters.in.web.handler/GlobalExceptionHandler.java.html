@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">user-service</a> &gt; <a href="index.source.html" class="el_package">br.com.hackathon.userservice.adapters.in.web.handler</a> &gt; <span class="el_source">GlobalExceptionHandler.java</span></div><h1>GlobalExceptionHandler.java</h1><pre class="source lang-java linenums">package br.com.hackathon.userservice.adapters.in.web.handler;
+
+import br.com.hackathon.userservice.domain.exception.BusinessException;
+import br.com.hackathon.userservice.domain.exception.NotFoundException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.NoHandlerFoundException;
+
+@RestControllerAdvice
+<span class="fc" id="L22">public class GlobalExceptionHandler {</span>
+
+<span class="fc" id="L24">    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);</span>
+
+    // --------- 400: Bad Request ---------
+    @ExceptionHandler({HttpMessageNotReadableException.class, IllegalArgumentException.class})
+    public ResponseEntity&lt;ApiError&gt; handleBadRequest(Exception ex, HttpServletRequest req) {
+<span class="fc" id="L29">        logWarn(HttpStatus.BAD_REQUEST, ex, req);</span>
+<span class="fc" id="L30">        return ResponseEntity</span>
+<span class="fc" id="L31">                .status(HttpStatus.BAD_REQUEST)</span>
+<span class="fc" id="L32">                .body(ApiError.of(HttpStatus.BAD_REQUEST, ex.getMessage(), req.getRequestURI()));</span>
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;ApiError&gt; handleValidation(MethodArgumentNotValidException ex, HttpServletRequest req) {
+<span class="fc" id="L37">        var msg = ex.getBindingResult().getFieldErrors().stream()</span>
+<span class="fc" id="L38">                .map(fe -&gt; fe.getField() + &quot;: &quot; + fe.getDefaultMessage())</span>
+<span class="fc" id="L39">                .reduce((a, b) -&gt; a + &quot;; &quot; + b)</span>
+<span class="fc" id="L40">                .orElse(&quot;Validation error&quot;);</span>
+<span class="fc" id="L41">        logWarn(HttpStatus.BAD_REQUEST, ex, req, msg);</span>
+<span class="fc" id="L42">        return ResponseEntity</span>
+<span class="fc" id="L43">                .status(HttpStatus.BAD_REQUEST)</span>
+<span class="fc" id="L44">                .body(ApiError.of(HttpStatus.BAD_REQUEST, msg, req.getRequestURI()));</span>
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ResponseEntity&lt;ApiError&gt; handleConstraint(ConstraintViolationException ex, HttpServletRequest req) {
+<span class="fc" id="L49">        logWarn(HttpStatus.BAD_REQUEST, ex, req);</span>
+<span class="fc" id="L50">        return ResponseEntity</span>
+<span class="fc" id="L51">                .status(HttpStatus.BAD_REQUEST)</span>
+<span class="fc" id="L52">                .body(ApiError.of(HttpStatus.BAD_REQUEST, ex.getMessage(), req.getRequestURI()));</span>
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity&lt;ApiError&gt; handleMissingParam(MissingServletRequestParameterException ex, HttpServletRequest req) {
+<span class="fc" id="L57">        var msg = &quot;Missing required parameter: &quot; + ex.getParameterName();</span>
+<span class="fc" id="L58">        logWarn(HttpStatus.BAD_REQUEST, ex, req, msg);</span>
+<span class="fc" id="L59">        return ResponseEntity</span>
+<span class="fc" id="L60">                .status(HttpStatus.BAD_REQUEST)</span>
+<span class="fc" id="L61">                .body(ApiError.of(HttpStatus.BAD_REQUEST, msg, req.getRequestURI()));</span>
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity&lt;ApiError&gt; handleTypeMismatch(MethodArgumentTypeMismatchException ex, HttpServletRequest req) {
+<span class="fc" id="L66">        var msg = &quot;Invalid value for parameter '%s'&quot;.formatted(ex.getName());</span>
+<span class="fc" id="L67">        logWarn(HttpStatus.BAD_REQUEST, ex, req, msg);</span>
+<span class="fc" id="L68">        return ResponseEntity</span>
+<span class="fc" id="L69">                .status(HttpStatus.BAD_REQUEST)</span>
+<span class="fc" id="L70">                .body(ApiError.of(HttpStatus.BAD_REQUEST, msg, req.getRequestURI()));</span>
+    }
+
+    // --------- 404: Not Found (rotas e recursos estáticos) ---------
+    @ExceptionHandler(NoHandlerFoundException.class)
+    public ResponseEntity&lt;ApiError&gt; handleNoHandler(NoHandlerFoundException ex, HttpServletRequest req) {
+        // ex.getMessage() costuma ser &quot;No static resource ...&quot;, vamos normalizar:
+<span class="fc" id="L77">        var msg = &quot;Resource not found&quot;;</span>
+<span class="fc" id="L78">        logWarn(HttpStatus.NOT_FOUND, ex, req, msg);</span>
+<span class="fc" id="L79">        return ResponseEntity</span>
+<span class="fc" id="L80">                .status(HttpStatus.NOT_FOUND)</span>
+<span class="fc" id="L81">                .body(ApiError.of(HttpStatus.NOT_FOUND, msg, req.getRequestURI()));</span>
+    }
+
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity&lt;ApiError&gt; handleNotFound(NotFoundException ex, HttpServletRequest req) {
+<span class="fc" id="L86">        logWarn(HttpStatus.NOT_FOUND, ex, req);</span>
+<span class="fc" id="L87">        return ResponseEntity</span>
+<span class="fc" id="L88">                .status(HttpStatus.NOT_FOUND)</span>
+<span class="fc" id="L89">                .body(ApiError.of(HttpStatus.NOT_FOUND, ex.getMessage(), req.getRequestURI()));</span>
+    }
+
+    // --------- 405: Method Not Allowed ---------
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity&lt;ApiError&gt; handleMethodNotAllowed(HttpRequestMethodNotSupportedException ex, HttpServletRequest req) {
+<span class="fc" id="L95">        var msg = &quot;HTTP method not allowed&quot;;</span>
+<span class="fc" id="L96">        logWarn(HttpStatus.METHOD_NOT_ALLOWED, ex, req, msg);</span>
+<span class="fc" id="L97">        return ResponseEntity</span>
+<span class="fc" id="L98">                .status(HttpStatus.METHOD_NOT_ALLOWED)</span>
+<span class="fc" id="L99">                .body(ApiError.of(HttpStatus.METHOD_NOT_ALLOWED, msg, req.getRequestURI()));</span>
+    }
+
+    // --------- 409: Conflict / Unique constraint ---------
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity&lt;ApiError&gt; handleDup(DataIntegrityViolationException ex, HttpServletRequest req) {
+<span class="pc bpc" id="L105" title="1 of 2 branches missed.">        var root = ex.getMostSpecificCause() != null ? ex.getMostSpecificCause().getMessage() : ex.getMessage();</span>
+        String msg;
+<span class="fc bfc" id="L107" title="All 4 branches covered.">        if (root != null &amp;&amp; root.toLowerCase().contains(&quot;document&quot;)) {</span>
+<span class="fc" id="L108">            msg = &quot;Document already in use&quot;;</span>
+<span class="fc bfc" id="L109" title="All 4 branches covered.">        } else if (root != null &amp;&amp; root.toLowerCase().contains(&quot;email&quot;)) {</span>
+<span class="fc" id="L110">            msg = &quot;Email already in use&quot;;</span>
+        } else {
+<span class="fc" id="L112">            msg = &quot;Data integrity violation&quot;;</span>
+        }
+<span class="fc" id="L114">        logWarn(HttpStatus.CONFLICT, ex, req, msg);</span>
+<span class="fc" id="L115">        return ResponseEntity</span>
+<span class="fc" id="L116">                .status(HttpStatus.CONFLICT)</span>
+<span class="fc" id="L117">                .body(ApiError.of(HttpStatus.CONFLICT, msg, req.getRequestURI()));</span>
+    }
+
+    // --------- 422: Business rule ---------
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity&lt;ApiError&gt; handleBusiness(BusinessException ex, HttpServletRequest req) {
+<span class="fc" id="L123">        logWarn(HttpStatus.UNPROCESSABLE_ENTITY, ex, req);</span>
+<span class="fc" id="L124">        return ResponseEntity</span>
+<span class="fc" id="L125">                .status(HttpStatus.UNPROCESSABLE_ENTITY)</span>
+<span class="fc" id="L126">                .body(ApiError.of(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage(), req.getRequestURI()));</span>
+    }
+
+    // --------- 500: Unexpected ---------
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity&lt;ApiError&gt; handleUnexpected(Exception ex, HttpServletRequest req) {
+        // Erros não mapeados: log como ERROR com stack trace completo
+<span class="fc" id="L133">        logError(HttpStatus.INTERNAL_SERVER_ERROR, ex, req);</span>
+<span class="fc" id="L134">        return ResponseEntity</span>
+<span class="fc" id="L135">                .status(HttpStatus.INTERNAL_SERVER_ERROR)</span>
+<span class="fc" id="L136">                .body(ApiError.of(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage(), req.getRequestURI()));</span>
+    }
+
+    // --------- helpers de log ---------
+    private void logWarn(HttpStatus status, Exception ex, HttpServletRequest req) {
+<span class="fc" id="L141">        logWarn(status, ex, req, ex.getMessage());</span>
+<span class="fc" id="L142">    }</span>
+
+    private void logWarn(HttpStatus status, Exception ex, HttpServletRequest req, String msg) {
+<span class="fc" id="L145">        log.warn(&quot;[{} {}] {} -&gt; {} - {}&quot;,</span>
+<span class="fc" id="L146">                req.getMethod(),</span>
+<span class="fc" id="L147">                req.getRequestURI(),</span>
+<span class="fc" id="L148">                status.value(),</span>
+<span class="fc" id="L149">                status.getReasonPhrase(),</span>
+                msg);
+<span class="fc" id="L151">    }</span>
+
+    private void logError(HttpStatus status, Exception ex, HttpServletRequest req) {
+<span class="fc" id="L154">        log.error(&quot;[{} {}] {} -&gt; {} - {}&quot;,</span>
+<span class="fc" id="L155">                req.getMethod(),</span>
+<span class="fc" id="L156">                req.getRequestURI(),</span>
+<span class="fc" id="L157">                status.value(),</span>
+<span class="fc" id="L158">                status.getReasonPhrase(),</span>
+<span class="fc" id="L159">                ex.getMessage(), ex);</span>
+<span class="fc" id="L160">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

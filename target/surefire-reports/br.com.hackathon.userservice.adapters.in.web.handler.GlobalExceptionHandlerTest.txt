@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: br.com.hackathon.userservice.adapters.in.web.handler.GlobalExceptionHandlerTest
+-------------------------------------------------------------------------------
+Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.387 s -- in br.com.hackathon.userservice.adapters.in.web.handler.GlobalExceptionHandlerTest

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>NewAppointmentEvent.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">user-service</a> &gt; <a href="index.source.html" class="el_package">br.com.hackathon.userservice.application.event</a> &gt; <span class="el_source">NewAppointmentEvent.java</span></div><h1>NewAppointmentEvent.java</h1><pre class="source lang-java linenums">package br.com.hackathon.userservice.application.event;
+
+import java.time.OffsetDateTime;
+import java.util.UUID;
+
+<span class="fc" id="L6">public record NewAppointmentEvent(</span>
+        String cpf,
+        OffsetDateTime requestedAt,
+        String correlationId
+) {
+    public static NewAppointmentEvent of(String cpf) {
+<span class="fc" id="L12">        return new NewAppointmentEvent(</span>
+                cpf,
+<span class="fc" id="L14">                OffsetDateTime.now(),</span>
+<span class="fc" id="L15">                UUID.randomUUID().toString()</span>
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

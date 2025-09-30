@@ -1,0 +1,17 @@
+br\com\hackathon\userservice\adapters\out\persistence\mapper\UserPersistenceMapperTest.class
+br\com\hackathon\userservice\application\event\NewAppointmentEventTest.class
+br\com\hackathon\userservice\config\OpenApiConfigTest.class
+br\com\hackathon\userservice\adapters\out\messaging\RabbitPropsTest.class
+br\com\hackathon\userservice\adapters\out\persistence\UserRepositoryAdapterTest.class
+br\com\hackathon\userservice\adapters\in\web\payload\UserResponsePayloadTest.class
+br\com\hackathon\userservice\adapters\out\messaging\RabbitMQAppointmentEventPublisherTest.class
+br\com\hackathon\userservice\application\usecase\impl\AppointmentUseCaseImplTest.class
+br\com\hackathon\userservice\adapters\in\web\payload\UserRequestPayloadValidationTest.class
+br\com\hackathon\userservice\adapters\in\web\handler\GlobalExceptionHandlerTest.class
+br\com\hackathon\userservice\adapters\in\web\handler\ApiErrorTest.class
+br\com\hackathon\userservice\adapters\in\web\mapper\UserWebMapperTest.class
+br\com\hackathon\userservice\application\mapper\UserMapperTest.class
+br\com\hackathon\userservice\adapters\in\web\response\ApiResponseTest.class
+br\com\hackathon\userservice\application\usecase\impl\UserUseCaseImplTest.class
+br\com\hackathon\userservice\adapters\out\messaging\RabbitMQConfigTest.class
+br\com\hackathon\userservice\adapters\in\web\UserControllerTest.class

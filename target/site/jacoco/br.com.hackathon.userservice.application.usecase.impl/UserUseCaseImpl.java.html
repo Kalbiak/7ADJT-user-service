@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserUseCaseImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">user-service</a> &gt; <a href="index.source.html" class="el_package">br.com.hackathon.userservice.application.usecase.impl</a> &gt; <span class="el_source">UserUseCaseImpl.java</span></div><h1>UserUseCaseImpl.java</h1><pre class="source lang-java linenums">package br.com.hackathon.userservice.application.usecase.impl;
+
+import br.com.hackathon.userservice.application.dto.UserRequestDTO;
+import br.com.hackathon.userservice.application.dto.UserResponseDTO;
+import br.com.hackathon.userservice.application.mapper.UserMapper;
+import br.com.hackathon.userservice.application.port.in.UserUseCase;
+import br.com.hackathon.userservice.application.port.out.LoadUserPort;
+import br.com.hackathon.userservice.application.port.out.SaveUserPort;
+import br.com.hackathon.userservice.domain.exception.BusinessException;
+import br.com.hackathon.userservice.domain.exception.NotFoundException;
+import br.com.hackathon.userservice.domain.model.User;
+import br.com.hackathon.userservice.domain.model.UserType;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Objects;
+
+@Service
+<span class="fc" id="L23">@Slf4j</span>
+@Transactional
+public class UserUseCaseImpl implements UserUseCase {
+
+    private final LoadUserPort load;
+    private final SaveUserPort save;
+
+<span class="fc" id="L30">    public UserUseCaseImpl(LoadUserPort load, SaveUserPort save) {</span>
+<span class="fc" id="L31">        this.load = load;</span>
+<span class="fc" id="L32">        this.save = save;</span>
+<span class="fc" id="L33">    }</span>
+
+    @Transactional(readOnly = true)
+    public Page&lt;UserResponseDTO&gt; list(Pageable p) {
+<span class="fc" id="L37">        return load.list(p).map(UserMapper::toResponse);</span>
+    }
+
+    @Transactional(readOnly = true)
+    public UserResponseDTO get(Long id) {
+<span class="fc" id="L42">        var user = load.findById(id).orElseThrow(() -&gt; new NotFoundException(&quot;User not found: &quot; + id));</span>
+<span class="fc" id="L43">        return UserMapper.toResponse(user);</span>
+    }
+
+    public UserResponseDTO create(UserRequestDTO dto) {
+<span class="fc bfc" id="L47" title="All 2 branches covered.">        if (load.existsByEmailIgnoreCase(dto.email())) throw new BusinessException(&quot;Email already in use&quot;);</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (load.existsByDocumentIgnoreCase(dto.document())) throw new BusinessException(&quot;Document already in use&quot;);</span>
+
+<span class="fc" id="L50">        var entity = UserMapper.toDomain(dto);</span>
+<span class="fc" id="L51">        var saved = save.save(entity);</span>
+<span class="fc" id="L52">        return UserMapper.toResponse(saved);</span>
+    }
+
+    public UserResponseDTO update(Long id, UserRequestDTO dto) {
+<span class="fc" id="L56">        var current = load.findById(id).orElseThrow(() -&gt; new NotFoundException(&quot;User not found: &quot; + id));</span>
+
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        if (!Objects.equals(dto.email(), current.getEmail()) &amp;&amp;</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">                load.existsByEmailIgnoreCase(dto.email())) throw new BusinessException(&quot;Email already in use&quot;);</span>
+
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        if (!Objects.equals(dto.document(), current.getDocument()) &amp;&amp;</span>
+<span class="pc bpc" id="L62" title="1 of 2 branches missed.">                load.existsByDocumentIgnoreCase(dto.document())) throw new BusinessException(&quot;Document already in use&quot;);</span>
+
+<span class="fc" id="L64">        current.setType(UserType.valueOf(dto.type()));</span>
+<span class="fc" id="L65">        current.setName(dto.name());</span>
+<span class="fc" id="L66">        current.setDocument(dto.document());</span>
+<span class="fc" id="L67">        current.setEmail(dto.email());</span>
+<span class="fc" id="L68">        current.setPhone(dto.phone());</span>
+<span class="fc" id="L69">        current.setBirthDate(dto.birthDate());</span>
+<span class="fc" id="L70">        current.setSpecialty(dto.specialty());</span>
+<span class="fc" id="L71">        current.setNotes(dto.notes());</span>
+
+<span class="fc" id="L73">        var updated = save.save(current);</span>
+<span class="fc" id="L74">        return UserMapper.toResponse(updated);</span>
+    }
+
+    public void delete(Long id) {
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (load.findById(id).isEmpty()) throw new NotFoundException(&quot;User not found: &quot; + id);</span>
+<span class="fc" id="L79">        save.deleteById(id);</span>
+<span class="fc" id="L80">    }</span>
+
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

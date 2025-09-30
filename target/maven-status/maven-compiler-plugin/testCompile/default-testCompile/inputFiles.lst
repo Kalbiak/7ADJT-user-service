@@ -1,0 +1,17 @@
+C:\projeto_pos\hackathon\7ADJT-user-service\src\test\java\br\com\hackathon\userservice\adapters\in\web\handler\ApiErrorTest.java
+C:\projeto_pos\hackathon\7ADJT-user-service\src\test\java\br\com\hackathon\userservice\adapters\in\web\handler\GlobalExceptionHandlerTest.java
+C:\projeto_pos\hackathon\7ADJT-user-service\src\test\java\br\com\hackathon\userservice\adapters\in\web\mapper\UserWebMapperTest.java
+C:\projeto_pos\hackathon\7ADJT-user-service\src\test\java\br\com\hackathon\userservice\adapters\in\web\payload\UserRequestPayloadValidationTest.java
+C:\projeto_pos\hackathon\7ADJT-user-service\src\test\java\br\com\hackathon\userservice\adapters\in\web\payload\UserResponsePayloadTest.java
+C:\projeto_pos\hackathon\7ADJT-user-service\src\test\java\br\com\hackathon\userservice\adapters\in\web\response\ApiResponseTest.java
+C:\projeto_pos\hackathon\7ADJT-user-service\src\test\java\br\com\hackathon\userservice\adapters\in\web\UserControllerTest.java
+C:\projeto_pos\hackathon\7ADJT-user-service\src\test\java\br\com\hackathon\userservice\adapters\out\messaging\RabbitMQAppointmentEventPublisherTest.java
+C:\projeto_pos\hackathon\7ADJT-user-service\src\test\java\br\com\hackathon\userservice\adapters\out\messaging\RabbitMQConfigTest.java
+C:\projeto_pos\hackathon\7ADJT-user-service\src\test\java\br\com\hackathon\userservice\adapters\out\messaging\RabbitPropsTest.java
+C:\projeto_pos\hackathon\7ADJT-user-service\src\test\java\br\com\hackathon\userservice\adapters\out\persistence\mapper\UserPersistenceMapperTest.java
+C:\projeto_pos\hackathon\7ADJT-user-service\src\test\java\br\com\hackathon\userservice\adapters\out\persistence\UserRepositoryAdapterTest.java
+C:\projeto_pos\hackathon\7ADJT-user-service\src\test\java\br\com\hackathon\userservice\application\event\NewAppointmentEventTest.java
+C:\projeto_pos\hackathon\7ADJT-user-service\src\test\java\br\com\hackathon\userservice\application\mapper\UserMapperTest.java
+C:\projeto_pos\hackathon\7ADJT-user-service\src\test\java\br\com\hackathon\userservice\application\usecase\impl\AppointmentUseCaseImplTest.java
+C:\projeto_pos\hackathon\7ADJT-user-service\src\test\java\br\com\hackathon\userservice\application\usecase\impl\UserUseCaseImplTest.java
+C:\projeto_pos\hackathon\7ADJT-user-service\src\test\java\br\com\hackathon\userservice\config\OpenApiConfigTest.java
